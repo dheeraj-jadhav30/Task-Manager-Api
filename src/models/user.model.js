@@ -4,16 +4,20 @@ const userSchema = new mongoose.Schema({
     username:{
         type:String ,
         required:[true , "username is required"] ,
-        trim:true 
+        trim:true ,
+        unique:true
     },
     email:{
         type:String ,
-        required:[true , "email is required"]
+        required:[true , "email is required"],
+        unique:true
     }
     ,
     password:{
         type:String ,
         required:[true , "password is required"] ,
+        minlength:[6 , "password atleast consist of 6 letters"],
+        select:false
     },
 
 })
