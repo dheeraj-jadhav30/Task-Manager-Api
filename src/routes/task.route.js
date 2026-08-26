@@ -15,6 +15,10 @@ taskRouter.get('/' , taskController.getAlltasks)
 
 taskRouter.get('/:id' , taskController.getSingleTask)
 
+taskRouter.patch('/:id' , taskController.updateTask)
+
+taskRouter.delete('/:id' , taskController.deleteTask)
+
 
 
 export default taskRouter

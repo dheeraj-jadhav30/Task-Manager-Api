@@ -95,5 +95,77 @@ export const getSingleTask = async (req , res) => {
     }
 }
 
+export const updateTask = async ( req , res ) => {
+
+    try{
+
+        const id = req.params.id 
+
+        const task = await taskModel.findOneAndUpdate({
+            _id:id ,
+            user:req.user._id
+        },{
+            $set:req.body
+        },{
+            runValidators:true ,
+            returnDocument:"after"
+        })
+
+        if(!task) {
+            return res.status(404).json({
+                message:"task not found"
+            })
+        }
+
+        return res.status(200).json({
+            message:"Task updated successfully",
+            task
+        })
+
+
+
+    }catch(err) {
+        console.log("Update task error" , err)
+
+        if(err.name === "CastError") {
+            return res.status(400).json({
+                message:"invalid task Id"
+            })
+        }
+
+        return res.status(500).json({
+            message: "Internal server error"
+        })
+    }
+}
+
+
+export const deleteTask = async (req, res) => {
+    try {
+        const id = req.params.id
+
+        const task = await taskModel.findOneAndDelete({
+            _id: id,
+            user: req.user._id
+        })
+
+        if (!task) {
+            return res.status(404).json({
+                message: "task not found"
+            })
+        }
+
+        return res.status(200).json({
+            message: "task deleted successfully",
+            deletedTaskId: task._id
+        })
+    } catch (err) {
+        console.log("Delete task error", err)
+        if (err.name === "CastError") {
+            return res.status(400).json({ message: "Invalid task ID" })
+        }
+        return res.status(500).json({ message: "Internal server error" })
+    }
+}
 
 
