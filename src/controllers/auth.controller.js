@@ -141,3 +141,44 @@ export const login = async ( req , res) => {
      }
 
 }
+
+export const logout = async ( req , res) => {
+      try{
+            res.clearCookie('token')
+
+            return res.status(200).json({
+                  message:"Logout successfully"
+            })
+      }catch(err) {
+            console.log("logout error", err)
+
+            return res.status(500).json({
+                  message:"internal server error"
+            })
+      }
+}
+
+export const getMe = async ( req , res ) => {
+      
+      try{
+            
+            const user = req.user  
+            return res.status(200).json({
+                  message:"User fetched successfully" ,
+                  user:{
+
+                        id:user._id ,
+                        username:user.username,
+                        email:user.email ,
+
+                  }
+            })
+
+      }catch(err) {
+            console.log("get me error" , err)
+
+            return res.status(500).json({
+                  message:"Internal server error"
+            })
+      }
+}

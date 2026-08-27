@@ -31,6 +31,7 @@ const authMiddleware = async (req , res , next) => {
     req.user = user 
 
     next()
+    
    }catch(err) {
     if(err.name == "TokenExpiredError") {
         return res.status(401).json({
