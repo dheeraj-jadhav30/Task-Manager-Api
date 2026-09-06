@@ -10,10 +10,16 @@ app.use((req, res, next) => {
     'http://localhost:5173',
     'http://127.0.0.1:5173',
     'http://localhost:3000',
-    'http://localhost:4173'
-  ]
+    'http://localhost:4173',
+    process.env.FRONTEND_URL
+  ].filter(Boolean)
+
   const origin = req.headers.origin
-  if (allowedOrigins.includes(origin)) {
+  const isAllowed =
+    allowedOrigins.includes(origin) ||
+    (origin && (origin.endsWith('.vercel.app') || origin.endsWith('.onrender.com')))
+
+  if (isAllowed) {
     res.setHeader('Access-Control-Allow-Origin', origin)
   }
   res.setHeader('Access-Control-Allow-Credentials', 'true')

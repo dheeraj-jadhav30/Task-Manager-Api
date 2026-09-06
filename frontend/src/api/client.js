@@ -1,4 +1,18 @@
-const BASE_URL = '/api'
+function getBaseUrl() {
+  let envUrl = import.meta.env.VITE_API_URL
+  if (!envUrl) {
+    return '/api'
+  }
+  // Trim whitespace and remove trailing slashes
+  envUrl = envUrl.trim().replace(/\/+$/, '')
+  // If the user provided the domain without /api, append /api automatically
+  if (!envUrl.endsWith('/api')) {
+    envUrl = `${envUrl}/api`
+  }
+  return envUrl
+}
+
+const BASE_URL = getBaseUrl()
 const TOKEN_KEY = 'tm_token'
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY)
@@ -44,10 +58,22 @@ export async function apiClient(endpoint, options = {}) {
       }
 
       // Collect specific backend validation messages if present
-      const message =
-        data.message ||
-        (data.errors && Object.values(data.errors).join(', ')) ||
-        `Request failed with status ${res.status}`
+      let message = data.message
+      if (!message && data.errors) {
+        if (Array.isArray(data.errors)) {
+          message = data.errors.map((e) => e.message || JSON.stringify(e)).join(', ')
+        } else if (typeof data.errors === 'object') {
+          message = Object.values(data.errors).join(', ')
+        }
+      }
+
+      if (!message) {
+        if (res.status === 404) {
+          message = `404 Not Found: Could not reach ${url}. Please verify backend is running and VITE_API_URL is configured on Vercel.`
+        } else {
+          message = `Request failed with status ${res.status}`
+        }
+      }
 
       const error = new Error(message)
       error.status = res.status
