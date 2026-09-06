@@ -24,62 +24,60 @@ export const register = async (req , res) => {
     const usernameTrimed = username.trim()
 
     const isUserAlreadyExists = await userModel.findOne({
-      $or:[
-            {email:lowerCaseEmail},
-            {username:usernameTrimed}
+      $or: [
+        { email: lowerCaseEmail },
+        { username: usernameTrimed }
       ]
     })
 
-    if(!isUserAlreadyExists) {
+    if (isUserAlreadyExists) {
       return res.status(409).json({
-            message:isUserAlreadyExists.email === lowerCaseEmail 
-            ?"email is already ergisterd":"username is already taken"
+        message: isUserAlreadyExists.email === lowerCaseEmail 
+          ? "email is already registered"
+          : "username is already taken"
       })
     }
 
-    const hashedPassword = await bcrypt.hash(password , 10) 
+    const hashedPassword = await bcrypt.hash(password, 10) 
 
     const user = await userModel.create({
-            username: trimmedUsername,
-            email: normalizedEmail,
-            password: hashedPassword
-        })
+      username: usernameTrimed,
+      email: lowerCaseEmail,
+      password: hashedPassword
+    })
 
-        const token = jwt.sign(
-            { id: user._id },
-            process.env.JWT_SECRET,
-            { expiresIn: '7d' } // Expires in 7 days
-        )
+    const token = jwt.sign(
+      { id: user._id },
+      process.env.JWT_SECRET,
+      { expiresIn: '7d' }
+    )
 
-        res.cookie("token" , token)
+    res.cookie("token", token)
 
-        return res.status(201).json({
-            message: "User registered successfully",
-            user: {
-                id: user._id,
-                username: user.username,
-                email: user.email,
-                createdAt: user.createdAt
-            },
-            token
-        })
+    return res.status(201).json({
+      message: "User registered successfully",
+      user: {
+        id: user._id,
+        username: user.username,
+        email: user.email,
+        createdAt: user.createdAt
+      },
+      token
+    })
 
-
-   }catch(err) {
-
-      if(err.code == 11000) {
-            return res.status(409).json({
-                  message:"usernamoe or email is already exists"
-            })
-      }
-
-      console.error("register err" , err) 
-
-      return res.status(500)({
-            messagge:"internal server error"
+  } catch (err) {
+    if (err.code === 11000) {
+      return res.status(409).json({
+        message: "username or email already exists"
       })
+    }
 
-   }
+    console.error("register err", err) 
+
+    return res.status(500).json({
+      message: "internal server error"
+    })
+  }
 }
 
 
